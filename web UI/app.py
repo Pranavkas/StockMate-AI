@@ -1,12 +1,13 @@
-import streamlit as st
-import requests
 import json
 import time
+
 import pandas as pd
+import requests
+import streamlit as st
 
 # Page configuration
 st.set_page_config(
-    page_title="Valura AI Portfolio Assistant",
+    page_title="StockMate AI",
     page_icon="🤖",
     layout="wide",
     initial_sidebar_state="expanded"
@@ -67,7 +68,7 @@ if "stock_input" not in st.session_state:
 
 # Sidebar
 with st.sidebar:
-    st.title("🤖 Valura AI")
+    st.title("🤖 StockMate AI")
     st.markdown("---")
     
     # User selection
@@ -82,13 +83,13 @@ with st.sidebar:
     
     st.markdown("---")
     st.markdown("### Navigation")
-    if st.button("💬 Chat Assistant", use_container_width=True):
+    if st.button("💬 Chat Assistant", width="stretch"):
         st.session_state.page = "chat"
         st.rerun()
-    if st.button("📊 Portfolio Dashboard", use_container_width=True):
+    if st.button("📊 Portfolio Dashboard", width="stretch"):
         st.session_state.page = "portfolio"
         st.rerun()
-    if st.button("🔍 Stock Price Checker", use_container_width=True):
+    if st.button("🔍 Stock Price Checker", width="stretch"):
         st.session_state.page = "stocks"
         st.rerun()
     
@@ -103,12 +104,12 @@ with st.sidebar:
     except:
         st.error("🔴 Server Offline")
     
-    if st.button("🔄 Refresh All Data", use_container_width=True):
+    if st.button("🔄 Refresh All Data", width="stretch"):
         st.session_state.last_refresh = time.time()
         st.rerun()
 
 # Main content
-st.title("🤖 Valura AI Portfolio Assistant")
+st.title("🤖 StockMate AI Portfolio Assistant")
 
 # ============================================
 # PAGE 1: CHAT ASSISTANT
@@ -124,7 +125,7 @@ if st.session_state.page == "chat":
             if message["role"] == "user":
                 st.markdown(f"<div class='chat-message user-message'>🧑 **You:** {message['content']}</div>", unsafe_allow_html=True)
             else:
-                st.markdown(f"<div class='chat-message bot-message'>🤖 **Valura AI:** {message['content']}</div>", unsafe_allow_html=True)
+                st.markdown(f"<div class='chat-message bot-message'>🤖 **StockMate AI:** {message['content']}</div>", unsafe_allow_html=True)
     
     # Chat input
     with st.container():
@@ -132,7 +133,7 @@ if st.session_state.page == "chat":
         with col1:
             user_input = st.text_input("Ask me anything:", key="chat_input", placeholder="e.g., How is my portfolio performing?", label_visibility="collapsed")
         with col2:
-            send_button = st.button("Send 📤", use_container_width=True)
+            send_button = st.button("Send 📤", width="stretch")
     
     if send_button and user_input:
         st.session_state.messages.append({"role": "user", "content": user_input})
@@ -190,7 +191,7 @@ elif st.session_state.page == "portfolio":
     with col1:
         auto_refresh = st.checkbox("🔄 Auto-refresh every 10 seconds", value=False)
     with col2:
-        if st.button("🔄 Refresh Now", use_container_width=True):
+        if st.button("🔄 Refresh Now", width="stretch"):
             st.session_state.last_refresh = time.time()
             st.rerun()
     
@@ -312,11 +313,11 @@ elif st.session_state.page == "stocks":
     
     col1, col2, col3 = st.columns([3, 1, 1])
     with col1:
-        stock_symbol = st.text_input("Enter stock symbol:", placeholder="AAPL, TATASTEEL, RELIANCE, TCS", key="stock_input").upper().strip()
+        stock_symbol = st.text_input("Enter stock symbol:", placeholder="Ola, TATASTEEL, RELIANCE, ITC", key="stock_input").upper().strip()
     with col2:
-        check_price = st.button("🔍 Get Price", use_container_width=True)
+        check_price = st.button("🔍 Get Price", width="stretch")
     with col3:
-        if st.button("🔄 Clear", use_container_width=True):
+        if st.button("🔄 Clear", width="stretch"):
             st.session_state.stock_input = ""
             st.rerun()
     
@@ -343,7 +344,7 @@ elif st.session_state.page == "stocks":
                         with col3:
                             st.write("")
                             st.write("")
-                            add_button = st.button(f"➕ Add to Portfolio", use_container_width=True)
+                            add_button = st.button(f"➕ Add to Portfolio", width="stretch")
                         
                         if add_button:
                             with st.spinner(f"Adding {shares} shares of {stock_symbol}..."):
@@ -379,7 +380,7 @@ elif st.session_state.page == "stocks":
     st.markdown("---")
     st.subheader("📌 Popular Stocks (Click to check)")
     
-    popular_stocks = ["AAPL", "GOOGL", "MSFT", "AMZN", "RELIANCE", "TCS", "TATASTEEL", "HDFCBANK", "INFY", "SBIN", "WIPRO", "ITC"]
+    popular_stocks = ["Suzlon", "PNB", "Adani Power", "Myntra", "RELIANCE", "TCS", "TATASTEEL", "HDFCBANK", "INFY", "SBIN", "WIPRO", "ITC"]
     
     # Create 4 columns for buttons
     cols = st.columns(4)
