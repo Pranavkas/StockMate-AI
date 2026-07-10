@@ -15,16 +15,15 @@ class DualProviderAgent:
         self.gemini_model = None
         self._init_providers()  # FIXED: was self.__init_providers()
     
-    def _init_providers(self):  # FIXED: was __init_providers
-        """Initialize both providers"""
-        
-        # Initialize Groq (Primary)
+    def _init_providers(self):
+        """Initialize Groq provider"""
+        # Initialize Groq (Only Provider)
         groq_key = os.getenv('GROQ_API_KEY')
         if groq_key:
             try:
                 from groq import Groq
                 self.groq_client = Groq(api_key=groq_key)
-                logger.info("✅ Groq (Primary) initialized")
+                logger.info("[SUCCESS] Groq initialized")
                 # Test Groq with a simple call
                 try:
                     test_response = self.groq_client.chat.completions.create(
@@ -32,26 +31,17 @@ class DualProviderAgent:
                         messages=[{"role": "user", "content": "test"}],
                         max_tokens=5
                     )
-                    logger.info("✅ Groq test successful")
+                    logger.info("[SUCCESS] Groq test successful")
                 except Exception as test_e:
-                    logger.warning(f"⚠️ Groq test failed: {test_e}")
+                    logger.warning(f"[WARNING] Groq test failed: {test_e}")
             except Exception as e:
-                logger.error(f"❌ Failed to initialize Groq: {e}")
+                logger.error(f"[ERROR] Failed to initialize Groq: {e}")
         else:
-            logger.warning("⚠️ GROQ_API_KEY not found in .env")
+            logger.warning("[WARNING] GROQ_API_KEY not found in .env")
         
-        # Initialize Gemini (Backup)
-        gemini_key = os.getenv('GEMINI_API_KEY')
-        if gemini_key:
-            try:
-                import google.generativeai as genai
-                genai.configure(api_key=gemini_key)
-                self.gemini_model = genai.GenerativeModel('models/gemini-2.0-flash')
-                logger.info("✅ Gemini (Backup) initialized")
-            except Exception as e:
-                logger.error(f"❌ Failed to initialize Gemini: {e}")
-        else:
-            logger.warning("⚠️ GEMINI_API_KEY not found in .env")
+        # Disable Gemini completely
+        self.gemini_model = None
+        logger.info("[INFO] Gemini backup disabled as requested")
     
     def get_system_prompt(self, portfolio_data: dict) -> str:
         """Create portfolio-aware system prompt"""
@@ -65,22 +55,22 @@ class DualProviderAgent:
             holdings_text += f"- {h['symbol']}: {h['shares']} shares @ ₹{h['buy_price']} (Current: ₹{current_price}, P&L: {profit_loss_pct}%)\n"
         
         return f"""You are Valura AI, a helpful portfolio assistant for a novice investor.
-
+ 
 PORTFOLIO SUMMARY:
 Total Invested: ₹{summary.get('total_invested', 0):,.2f}
 Current Value: ₹{summary.get('total_current_value', 0):,.2f}
 Total Return: {summary.get('total_return_percent', 0):.2f}%
-
+ 
 HOLDINGS:
 {holdings_text if holdings_text else 'No holdings yet. Add stocks to get started!'}
-
+ 
 Guidelines:
 - Be friendly and helpful
 - Use the actual data above to answer questions
 - Keep responses concise (2-3 sentences)
 - Don't give specific buy/sell recommendations
 - Explain investment concepts in simple terms
-
+ 
 Answer the user's question based on their portfolio data."""
     
     async def _call_groq(self, user_message: str, system_prompt: str):
@@ -106,61 +96,34 @@ Answer the user's question based on their portfolio data."""
             raise e
     
     async def _call_gemini(self, user_message: str, system_prompt: str):
-        """Call Gemini API with streaming"""
-        try:
-            full_prompt = f"{system_prompt}\n\nUser: {user_message}\n\nAssistant:"
-            response = self.gemini_model.generate_content(full_prompt, stream=True)
-            
-            for chunk in response:
-                if chunk.text:
-                    yield chunk.text
-                    
-        except Exception as e:
-            logger.error(f"Gemini error: {e}")
-            raise e
+        """No-op backup method"""
+        yield "Gemini backup is disabled."
     
     async def get_response(self, user_message: str, portfolio_data: dict):
-        """Get response - tries Groq first, then falls back to Gemini"""
+        """Get response - queries Groq only"""
         
         system_prompt = self.get_system_prompt(portfolio_data)
         
-        # Try Groq (Primary) first
         if self.groq_client:
             try:
-                logger.info("🔄 Trying Groq (Primary)...")
+                logger.info("[INFO] Requesting response from Groq...")
                 async for chunk in self._call_groq(user_message, system_prompt):
                     yield chunk
-                logger.info("✅ Response from Groq (Primary)")
+                logger.info("[SUCCESS] Response from Groq completed")
                 return
             except Exception as e:
-                logger.warning(f"⚠️ Groq failed: {e}. Falling back to Gemini...")
-                yield f"[Groq was unavailable, using backup] "
-        
-        # Fallback to Gemini (Backup)
-        if self.gemini_model:
-            try:
-                logger.info("🔄 Using Gemini (Backup)...")
-                async for chunk in self._call_gemini(user_message, system_prompt):
-                    yield chunk
-                logger.info("✅ Response from Gemini (Backup)")
-                return
-            except Exception as e:
-                logger.error(f"❌ Gemini also failed: {e}")
-                # Check if it's a quota error
-                if "429" in str(e) or "quota" in str(e).lower():
-                    yield "Both AI services are currently rate-limited. Please try again in a few minutes. Your portfolio data is still available in the Portfolio Dashboard tab."
-                else:
-                    yield f"I'm having technical difficulties. Please try again later. Error: {str(e)}"
+                logger.error(f"[ERROR] Groq request failed: {e}")
+                yield f"I'm having technical difficulties communicating with the AI service. Please try again later. (Error: {str(e)})"
         else:
-            yield "No AI providers available. Please check your API keys in the .env file."
+            yield "Groq AI service is not initialized. Please verify your GROQ_API_KEY in the .env file."
     
     def get_status(self) -> dict:
         """Get status of both providers"""
         return {
             "groq_available": self.groq_client is not None,
-            "gemini_available": self.gemini_model is not None,
+            "gemini_available": False,
             "primary": "Groq" if self.groq_client else "None",
-            "backup": "Gemini" if self.gemini_model else "None"
+            "backup": "None"
         }
 
 # Singleton instance

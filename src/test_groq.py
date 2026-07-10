@@ -12,4 +12,4 @@ response = client.chat.completions.create(
     max_tokens=20
 )
 
-print("✅ Groq works! Response:", response.choices[0].message.content)
+print("[SUCCESS] Groq works! Response:", response.choices[0].message.content)

@@ -106,7 +106,11 @@ async def add_holding(user_id: int, holding: AddHoldingRequest):
     )
     
     if not portfolio:
-        return {"error": f"Portfolio not found for user {user_id}"}
+        portfolio_id = execute_query(
+            "INSERT INTO portfolios (user_id) VALUES (%s)",
+            (user_id,), commit=True
+        )
+        portfolio = {'id': portfolio_id}
     
     query = """
         INSERT INTO holdings (portfolio_id, symbol, shares, buy_price, buy_date)

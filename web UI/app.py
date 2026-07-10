@@ -16,40 +16,221 @@ st.set_page_config(
 # API URL (change if deployed)
 API_URL = "http://localhost:8000"
 
-# Custom CSS for better styling
+# Custom CSS for premium styling
 st.markdown("""
 <style>
-    .stTextInput > div > div > input {
-        font-size: 16px;
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    /* Global Typography & Background Override */
+    html, body, [class*="css"], .stApp {
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
     }
+    
+    /* App Header Design */
+    .app-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        padding: 24px;
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.08) 0%, rgba(168, 85, 247, 0.04) 100%);
+        border: 1px solid rgba(99, 102, 241, 0.15);
+        border-radius: 20px;
+        margin-bottom: 30px;
+        backdrop-filter: blur(10px);
+    }
+    .header-logo {
+        font-size: 3rem;
+        animation: float 4s ease-in-out infinite;
+    }
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-8px); }
+    }
+    .header-text-container {
+        display: flex;
+        flex-direction: column;
+    }
+    .header-title {
+        background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin: 0;
+        letter-spacing: -0.03em;
+    }
+    .header-subtitle {
+        color: #94a3b8;
+        font-size: 0.95rem;
+        margin: 4px 0 0 0;
+    }
+
+    /* Custom Metric Cards */
+    .custom-metric-card {
+        background: linear-gradient(135deg, rgba(30, 41, 59, 0.45) 0%, rgba(15, 23, 42, 0.6) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        backdrop-filter: blur(12px);
+    }
+    .custom-metric-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(99, 102, 241, 0.35);
+        box-shadow: 0 15px 30px rgba(99, 102, 241, 0.12);
+    }
+    .custom-metric-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(to bottom, #6366f1, #a855f7);
+    }
+    .metric-icon {
+        font-size: 1.5rem;
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        opacity: 0.8;
+    }
+    .metric-title {
+        color: #94a3b8;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 8px;
+    }
+    .metric-value {
+        color: #f8fafc;
+        font-size: 1.6rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+    }
+
+    /* Live Stock Price Checker Card */
+    .stock-price-card {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(99, 102, 241, 0.05) 100%);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        border-radius: 16px;
+        padding: 24px;
+        margin: 20px 0;
+        text-align: center;
+        box-shadow: 0 8px 32px rgba(16, 185, 129, 0.08);
+        backdrop-filter: blur(8px);
+        animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes scaleIn {
+        from { transform: scale(0.95); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+    .stock-symbol-badge {
+        display: inline-block;
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        padding: 6px 16px;
+        font-size: 1rem;
+        font-weight: 800;
+        border-radius: 30px;
+        margin-bottom: 12px;
+        letter-spacing: 0.05em;
+        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+    }
+    .stock-price-label {
+        color: #94a3b8;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+    }
+    .stock-price-value {
+        color: #f8fafc;
+        font-size: 2.4rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+
+    /* Premium Buttons */
+    div.stButton > button {
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%) !important;
+        color: white !important;
+        border: none !important;
+        padding: 10px 20px !important;
+        border-radius: 12px !important;
+        font-weight: 600 !important;
+        font-size: 0.95rem !important;
+        transition: all 0.2s ease-in-out !important;
+        box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2) !important;
+    }
+    div.stButton > button:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35) !important;
+        background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%) !important;
+    }
+    div.stButton > button:active {
+        transform: translateY(0) !important;
+    }
+
+    /* Sidebar Button styling */
+    [data-testid="stSidebar"] div.stButton > button {
+        background: rgba(255, 255, 255, 0.04) !important;
+        color: #cbd5e1 !important;
+        border: 1px solid rgba(255, 255, 255, 0.07) !important;
+        box-shadow: none !important;
+        font-size: 0.9rem !important;
+    }
+    [data-testid="stSidebar"] div.stButton > button:hover {
+        background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(168, 85, 247, 0.06) 100%) !important;
+        border-color: rgba(99, 102, 241, 0.3) !important;
+        color: white !important;
+    }
+
+    /* Chat Bubbles Style */
     .chat-message {
-        padding: 10px;
-        border-radius: 10px;
-        margin-bottom: 10px;
+        padding: 16px 20px;
+        border-radius: 16px;
+        margin-bottom: 16px;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        max-width: 80%;
+        animation: fadeIn 0.35s ease-out;
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
     }
     .user-message {
-        background-color: #e3f2fd;
-        text-align: right;
-    }
-    .bot-message {
-        background-color: #f5f5f5;
+        background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+        color: white;
+        margin-left: auto;
+        border-bottom-right-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
         text-align: left;
     }
-    .metric-card {
-        background-color: #f0f2f6;
-        padding: 15px;
-        border-radius: 10px;
-        text-align: center;
+    .bot-message {
+        background: rgba(30, 41, 59, 0.65);
+        color: #f1f5f9;
+        margin-right: auto;
+        border-bottom-left-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        backdrop-filter: blur(8px);
+        text-align: left;
     }
-    .stButton > button {
-        width: 100%;
-    }
-    .success-toast {
-        background-color: #d4edda;
-        color: #155724;
-        padding: 10px;
-        border-radius: 5px;
-        margin: 10px 0;
+
+    /* Form Inputs */
+    .stTextInput input, .stNumberInput input, .stSelectbox [data-baseweb="select"] {
+        border-radius: 12px !important;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        background-color: rgba(15, 23, 42, 0.4) !important;
+        color: #f8fafc !important;
+        padding: 10px 14px !important;
+        transition: all 0.25s !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -65,6 +246,8 @@ if "add_success" not in st.session_state:
     st.session_state.add_success = None
 if "stock_input" not in st.session_state:
     st.session_state.stock_input = ""
+if "search_result" not in st.session_state:
+    st.session_state.search_result = None
 
 # Sidebar
 with st.sidebar:
@@ -83,13 +266,13 @@ with st.sidebar:
     
     st.markdown("---")
     st.markdown("### Navigation")
-    if st.button("💬 Chat Assistant", width="stretch"):
+    if st.button("💬 Chat Assistant", use_container_width=True):
         st.session_state.page = "chat"
         st.rerun()
-    if st.button("📊 Portfolio Dashboard", width="stretch"):
+    if st.button("📊 Portfolio Dashboard", use_container_width=True):
         st.session_state.page = "portfolio"
         st.rerun()
-    if st.button("🔍 Stock Price Checker", width="stretch"):
+    if st.button("🔍 Stock Price Checker", use_container_width=True):
         st.session_state.page = "stocks"
         st.rerun()
     
@@ -104,12 +287,20 @@ with st.sidebar:
     except:
         st.error("🔴 Server Offline")
     
-    if st.button("🔄 Refresh All Data", width="stretch"):
+    if st.button("🔄 Refresh All Data", use_container_width=True):
         st.session_state.last_refresh = time.time()
         st.rerun()
 
 # Main content
-st.title("🤖 StockMate AI Portfolio Assistant")
+st.markdown("""
+<div class="app-header">
+    <div class="header-logo">🤖</div>
+    <div class="header-text-container">
+        <h1 class="header-title">StockMate AI</h1>
+        <p class="header-subtitle">Your Intelligent Portfolio & Wealth Companion</p>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 # ============================================
 # PAGE 1: CHAT ASSISTANT
@@ -133,7 +324,7 @@ if st.session_state.page == "chat":
         with col1:
             user_input = st.text_input("Ask me anything:", key="chat_input", placeholder="e.g., How is my portfolio performing?", label_visibility="collapsed")
         with col2:
-            send_button = st.button("Send 📤", width="stretch")
+            send_button = st.button("Send 📤", use_container_width=True)
     
     if send_button and user_input:
         st.session_state.messages.append({"role": "user", "content": user_input})
@@ -191,7 +382,7 @@ elif st.session_state.page == "portfolio":
     with col1:
         auto_refresh = st.checkbox("🔄 Auto-refresh every 10 seconds", value=False)
     with col2:
-        if st.button("🔄 Refresh Now", width="stretch"):
+        if st.button("🔄 Refresh Now", use_container_width=True):
             st.session_state.last_refresh = time.time()
             st.rerun()
     
@@ -219,30 +410,46 @@ elif st.session_state.page == "portfolio":
             col1, col2, col3, col4 = st.columns(4)
             
             with col1:
-                st.metric(
-                    "💰 Total Invested", 
-                    f"₹{summary.get('total_invested', 0):,.2f}"
-                )
+                st.markdown(f"""
+                <div class="custom-metric-card">
+                    <div class="metric-icon">💰</div>
+                    <div class="metric-title">Total Invested</div>
+                    <div class="metric-value">₹{summary.get('total_invested', 0):,.2f}</div>
+                </div>
+                """, unsafe_allow_html=True)
             with col2:
-                st.metric(
-                    "📈 Current Value", 
-                    f"₹{summary.get('total_current_value', 0):,.2f}"
-                )
+                st.markdown(f"""
+                <div class="custom-metric-card">
+                    <div class="metric-icon">📈</div>
+                    <div class="metric-title">Current Value</div>
+                    <div class="metric-value">₹{summary.get('total_current_value', 0):,.2f}</div>
+                </div>
+                """, unsafe_allow_html=True)
             with col3:
                 return_val = summary.get('total_return', 0)
                 return_pct = summary.get('total_return_percent', 0)
-                delta_color = "normal" if return_val >= 0 else "inverse"
-                st.metric(
-                    "📊 Total P&L", 
-                    f"₹{return_val:,.2f}",
-                    delta=f"{return_pct:.2f}%",
-                    delta_color=delta_color
-                )
+                is_positive = return_val >= 0
+                color = "#10b981" if is_positive else "#ef4444"
+                arrow = "▲" if is_positive else "▼"
+                st.markdown(f"""
+                <div class="custom-metric-card">
+                    <div class="metric-icon">📊</div>
+                    <div class="metric-title">Total P&L</div>
+                    <div class="metric-value" style="color: {color};">₹{return_val:,.2f}</div>
+                    <div style="color: {color}; font-size: 0.9rem; font-weight: 600; margin-top: 4px; display: flex; align-items: center; gap: 4px;">
+                        <span>{arrow}</span>
+                        <span>{return_pct:.2f}%</span>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
             with col4:
-                st.metric(
-                    "🏷️ Total Holdings", 
-                    portfolio.get('total_holdings', 0)
-                )
+                st.markdown(f"""
+                <div class="custom-metric-card">
+                    <div class="metric-icon">🏷️</div>
+                    <div class="metric-title">Total Holdings</div>
+                    <div class="metric-value">{portfolio.get('total_holdings', 0)}</div>
+                </div>
+                """, unsafe_allow_html=True)
             
             # Holdings table
             st.subheader("📋 Your Holdings")
@@ -315,12 +522,13 @@ elif st.session_state.page == "stocks":
     with col1:
         stock_symbol = st.text_input("Enter stock symbol:", placeholder="Ola, TATASTEEL, RELIANCE, ITC", key="stock_input").upper().strip()
     with col2:
-        check_price = st.button("🔍 Get Price", width="stretch")
+        check_price = st.button("🔍 Get Price", use_container_width=True)
     with col3:
-        if st.button("🔄 Clear", width="stretch"):
+        if st.button("🔄 Clear", use_container_width=True):
             st.session_state.stock_input = ""
+            st.session_state.search_result = None
             st.rerun()
-    
+            
     if check_price and stock_symbol:
         with st.spinner(f"Fetching price for {stock_symbol}..."):
             try:
@@ -328,59 +536,78 @@ elif st.session_state.page == "stocks":
                 if response.status_code == 200:
                     data = response.json()
                     price = data.get('current_price', 0)
-                    
                     if price and price > 0:
-                        st.success(f"✅ **{stock_symbol}** Current Price: **₹{price:,.2f}**")
-                        
-                        # Add to portfolio section
-                        st.markdown("---")
-                        st.subheader(f"➕ Add {stock_symbol} to Portfolio")
-                        
-                        col1, col2, col3 = st.columns([2, 2, 1])
-                        with col1:
-                            shares = st.number_input("Number of shares:", min_value=1, value=1, step=1, key="add_shares")
-                        with col2:
-                            buy_price = st.number_input("Buy price (₹):", min_value=1.0, value=float(price), step=10.0, key="add_price")
-                        with col3:
-                            st.write("")
-                            st.write("")
-                            add_button = st.button(f"➕ Add to Portfolio", width="stretch")
-                        
-                        if add_button:
-                            with st.spinner(f"Adding {shares} shares of {stock_symbol}..."):
-                                try:
-                                    add_response = requests.post(
-                                        f"{API_URL}/portfolio/{user_id}/holdings",
-                                        json={"symbol": stock_symbol, "shares": shares, "buy_price": buy_price},
-                                        timeout=10
-                                    )
-                                    
-                                    if add_response.status_code == 200:
-                                        result = add_response.json()
-                                        st.session_state.add_success = f"Added {shares} shares of {stock_symbol} at ₹{buy_price}"
-                                        st.success(f"✅ {result.get('message', 'Stock added successfully!')}")
-                                        st.info("🔄 Redirecting to portfolio dashboard...")
-                                        time.sleep(2)
-                                        st.session_state.page = "portfolio"
-                                        st.rerun()
-                                    else:
-                                        st.error(f"Failed to add stock. Status: {add_response.status_code}")
-                                except Exception as e:
-                                    st.error(f"Error adding stock: {str(e)}")
+                        st.session_state.search_result = {"symbol": stock_symbol, "price": price}
+                        st.rerun()
                     else:
                         st.error(f"❌ Could not fetch price for {stock_symbol}. Please check the symbol and try again.")
+                        st.session_state.search_result = None
                 else:
                     st.error(f"❌ Could not fetch price for {stock_symbol}. Status: {response.status_code}")
+                    st.session_state.search_result = None
             except requests.exceptions.Timeout:
                 st.error("⏰ Request timeout. Please try again.")
             except Exception as e:
                 st.error(f"Error: {str(e)}")
-    
+
+    # Display persistent search result and add form
+    if st.session_state.search_result:
+        search_symbol = st.session_state.search_result["symbol"]
+        search_price = st.session_state.search_result["price"]
+        
+        st.markdown(f"""
+        <div class="stock-price-card">
+            <div class="stock-symbol-badge">{search_symbol}</div>
+            <div class="stock-price-label">Current Live Price</div>
+            <div class="stock-price-value">₹{search_price:,.2f}</div>
+        </div>
+        """, unsafe_allow_html=True)
+        
+        # Add to portfolio section
+        st.markdown("---")
+        st.subheader(f"➕ Add {search_symbol} to Portfolio")
+        
+        col1, col2, col3 = st.columns([2, 2, 1])
+        with col1:
+            shares = st.number_input("Number of shares:", min_value=1, value=1, step=1, key="add_shares")
+        with col2:
+            buy_price = st.number_input("Buy price (₹):", min_value=1.0, value=float(search_price), step=10.0, key="add_price")
+        with col3:
+            st.write("")
+            st.write("")
+            add_button = st.button(f"➕ Add to Portfolio", use_container_width=True)
+        
+        if add_button:
+            with st.spinner(f"Adding {shares} shares of {search_symbol}..."):
+                try:
+                    add_response = requests.post(
+                        f"{API_URL}/portfolio/{user_id}/holdings",
+                        json={"symbol": search_symbol, "shares": shares, "buy_price": buy_price},
+                        timeout=10
+                    )
+                    
+                    if add_response.status_code == 200:
+                        result = add_response.json()
+                        if "error" in result:
+                            st.error(f"❌ {result['error']}")
+                        else:
+                            st.session_state.add_success = f"Added {shares} shares of {search_symbol} at ₹{buy_price}"
+                            st.success(f"✅ {result.get('message', 'Stock added successfully!')}")
+                            st.info("🔄 Redirecting to portfolio dashboard...")
+                            st.session_state.search_result = None  # Clear state on success
+                            time.sleep(1.5)
+                            st.session_state.page = "portfolio"
+                            st.rerun()
+                    else:
+                        st.error(f"Failed to add stock. Status: {add_response.status_code}")
+                except Exception as e:
+                    st.error(f"Error adding stock: {str(e)}")
+                    
     # Popular stocks section
     st.markdown("---")
-    st.subheader("📌 Popular Stocks (Click to check)")
+    st.subheader("📌 Popular Stocks (Click to instantly check & add)")
     
-    popular_stocks = ["Suzlon", "PNB", "Adani Power", "Myntra", "RELIANCE", "TCS", "TATASTEEL", "HDFCBANK", "INFY", "SBIN", "WIPRO", "ITC"]
+    popular_stocks = ["Suzlon", "PNB", "Adani Power", "LT", "RELIANCE", "TCS", "TATASTEEL", "HDFCBANK", "INFY", "SBIN", "WIPRO", "ITC"]
     
     # Create 4 columns for buttons
     cols = st.columns(4)
@@ -388,49 +615,22 @@ elif st.session_state.page == "stocks":
         with cols[i % 4]:
             if st.button(f"🔍 {stock}", key=f"pop_{stock}"):
                 st.session_state.stock_input = stock
-                st.rerun()
-    
-    # Quick add section
-    st.markdown("---")
-    st.subheader("⚡ Quick Add to Portfolio")
-    
-    col1, col2, col3, col4 = st.columns(4)
-    with col1:
-        quick_stock = st.selectbox("Select Stock", popular_stocks[:8], key="quick_stock")
-    with col2:
-        quick_shares = st.number_input("Shares", min_value=1, value=10, step=10, key="quick_shares")
-    with col3:
-        st.write("")
-        st.write("")
-        if st.button("⚡ Quick Add", use_container_width=True):
-            with st.spinner("Adding..."):
-                try:
-                    # Get current price first
-                    price_response = requests.get(f"{API_URL}/price/{quick_stock}", timeout=10)
-                    if price_response.status_code == 200:
-                        current_price = price_response.json().get('current_price', 0)
-                        if current_price == 0:
-                            current_price = 1000  # Fallback price
-                    else:
-                        current_price = 1000
-                    
-                    add_response = requests.post(
-                        f"{API_URL}/portfolio/{user_id}/holdings",
-                        json={"symbol": quick_stock, "shares": quick_shares, "buy_price": current_price},
-                        timeout=10
-                    )
-                    
-                    if add_response.status_code == 200:
-                        st.session_state.add_success = f"Added {quick_shares} shares of {quick_stock} at ₹{current_price}"
-                        st.success(f"✅ Added {quick_shares} shares of {quick_stock}")
-                        st.info("🔄 Redirecting to portfolio...")
-                        time.sleep(2)
-                        st.session_state.page = "portfolio"
-                        st.rerun()
-                    else:
-                        st.error("Failed to add")
-                except Exception as e:
-                    st.error(f"Error: {str(e)}")
+                # Instantly query the price
+                with st.spinner(f"Fetching price for {stock}..."):
+                    try:
+                        response = requests.get(f"{API_URL}/price/{stock}", timeout=10)
+                        if response.status_code == 200:
+                            data = response.json()
+                            price = data.get('current_price', 0)
+                            if price and price > 0:
+                                st.session_state.search_result = {"symbol": stock.upper(), "price": price}
+                                st.rerun()
+                            else:
+                                st.error(f"❌ Could not fetch price for {stock}.")
+                        else:
+                            st.error(f"❌ Could not fetch price for {stock}. Status: {response.status_code}")
+                    except Exception as e:
+                        st.error(f"Error: {str(e)}")
 
 # Footer
 st.markdown("---")

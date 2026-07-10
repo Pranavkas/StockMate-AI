@@ -46,10 +46,10 @@ def execute_query(query, params=None, fetch_one=False, fetch_all=False, commit=F
 def test_connection():
     try:
         result = execute_query("SELECT 1 as test", fetch_one=True)
-        print("✅ Database connection successful!")
+        print("[SUCCESS] Database connection successful!")
         return True
     except Exception as e:
-        print(f"❌ Database connection failed: {e}")
+        print(f"[ERROR] Database connection failed: {e}")
         return False
 
 if __name__ == "__main__":
