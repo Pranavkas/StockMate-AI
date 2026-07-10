@@ -8,7 +8,7 @@ from .database import execute_query
 from .stock_service import StockService
 from .dual_provider_agent import get_agent
 
-app = FastAPI(title="Valura AI Portfolio Assistant")
+app = FastAPI(title="StockMate-AI Portfolio Assistant")
 
 class ChatRequest(BaseModel):
     message: str
@@ -23,7 +23,7 @@ class AddHoldingRequest(BaseModel):
 async def root():
     agent = get_agent()
     return {
-        "message": "Valura AI Portfolio Assistant API",
+        "message": "StockMate-AI Portfolio Assistant API",
         "status": "running",
         "ai_providers": agent.get_status()
     }

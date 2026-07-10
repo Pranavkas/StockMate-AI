@@ -350,9 +350,9 @@ if st.session_state.page == "chat":
                                     data = json.loads(line[6:])
                                     if 'content' in data:
                                         full_response += data['content']
-                                        response_placeholder.markdown(f"<div class='chat-message bot-message'>🤖 **Valura AI:** {full_response}▌</div>", unsafe_allow_html=True)
+                                        response_placeholder.markdown(f"<div class='chat-message bot-message'>🤖 **StockMate-AI:** {full_response}▌</div>", unsafe_allow_html=True)
                                     elif data.get('done'):
-                                        response_placeholder.markdown(f"<div class='chat-message bot-message'>🤖 **Valura AI:** {full_response}</div>", unsafe_allow_html=True)
+                                        response_placeholder.markdown(f"<div class='chat-message bot-message'>🤖 **StockMate-AI:** {full_response}</div>", unsafe_allow_html=True)
                                         break
                                 except json.JSONDecodeError:
                                     pass
@@ -636,7 +636,7 @@ elif st.session_state.page == "stocks":
 st.markdown("---")
 st.markdown(
     "<div style='text-align: center; color: gray; font-size: 12px;'>"
-    "🤖 Valura AI Portfolio Assistant | Built with FastAPI, Gemini AI, and Streamlit<br>"
+    "🤖 StockMate-AI Portfolio Assistant | Built with FastAPI, Gemini AI, and Streamlit<br>"
     "ℹ️ Portfolio auto-refreshes when enabled | Stock prices from Yahoo Finance"
     "</div>",
     unsafe_allow_html=True

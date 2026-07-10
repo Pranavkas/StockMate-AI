@@ -54,7 +54,7 @@ class DualProviderAgent:
             profit_loss_pct = h.get('profit_loss_percent', 0)
             holdings_text += f"- {h['symbol']}: {h['shares']} shares @ ₹{h['buy_price']} (Current: ₹{current_price}, P&L: {profit_loss_pct}%)\n"
         
-        return f"""You are Valura AI, a helpful portfolio assistant for a novice investor.
+        return f"""You are StockMate-AI, a helpful portfolio assistant for a novice investor.
  
 PORTFOLIO SUMMARY:
 Total Invested: ₹{summary.get('total_invested', 0):,.2f}
