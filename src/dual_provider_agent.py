@@ -19,15 +19,16 @@ class DualProviderAgent:
         """Initialize Groq provider"""
         # Initialize Groq (Only Provider)
         groq_key = os.getenv('GROQ_API_KEY')
+        self.groq_model = os.getenv('GROQ_MODEL', 'groq/compound')
         if groq_key:
             try:
                 from groq import Groq
                 self.groq_client = Groq(api_key=groq_key)
-                logger.info("[SUCCESS] Groq initialized")
+                logger.info(f"[SUCCESS] Groq initialized with model {self.groq_model}")
                 # Test Groq with a simple call
                 try:
                     test_response = self.groq_client.chat.completions.create(
-                        model="llama-3.3-70b-versatile",
+                        model=self.groq_model,
                         messages=[{"role": "user", "content": "test"}],
                         max_tokens=5
                     )
@@ -77,19 +78,21 @@ Answer the user's question based on their portfolio data."""
         """Call Groq API with streaming"""
         try:
             response = self.groq_client.chat.completions.create(
-                model="llama-3.3-70b-versatile",
+                model=self.groq_model,
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_message}
                 ],
                 temperature=0.7,
-                max_tokens=500,
+                max_tokens=400,
                 stream=True
             )
             
             for chunk in response:
-                if chunk.choices[0].delta.content:
-                    yield chunk.choices[0].delta.content
+                if chunk.choices and len(chunk.choices) > 0:
+                    delta = chunk.choices[0].delta
+                    if delta and getattr(delta, 'content', None):
+                        yield delta.content
                     
         except Exception as e:
             logger.error(f"Groq error: {e}")

@@ -34,9 +34,9 @@ class DualProviderAgent:
                 import google.generativeai as genai
                 genai.configure(api_key=os.getenv('GEMINI_API_KEY'))
                 self.gemini_model = genai.GenerativeModel('models/gemini-2.0-flash')
-                logger.info("✅ Gemini (Backup) initialized")
+                logger.info(" Gemini (Backup) initialized")
             except Exception as e:
-                logger.error(f"❌ Failed to initialize Gemini: {e}")
+                logger.error(f" Failed to initialize Gemini: {e}")
     
     def get_system_prompt(self, portfolio_data: dict) -> str:
         """Create portfolio-aware system prompt"""
@@ -112,25 +112,25 @@ Answer the user's question based on their portfolio data."""
         # Try Groq (Primary) first
         if self.groq_client:
             try:
-                logger.info("🔄 Trying Groq (Primary)...")
+                logger.info("Trying Groq (Primary)...")
                 async for chunk in self._call_groq(user_message, system_prompt):
                     yield chunk
-                logger.info("✅ Response from Groq (Primary)")
+                logger.info("Response from Groq (Primary)")
                 return
             except Exception as e:
-                logger.warning(f"⚠️ Groq failed: {e}. Falling back to Gemini...")
+                logger.warning(f"Groq failed: {e}. Falling back to Gemini...")
                 yield f"[Groq failed, using Gemini backup] "
         
         # Fallback to Gemini (Backup)
         if self.gemini_model:
             try:
-                logger.info("🔄 Using Gemini (Backup)...")
+                logger.info(" Using Gemini (Backup)...")
                 async for chunk in self._call_gemini(user_message, system_prompt):
                     yield chunk
-                logger.info("✅ Response from Gemini (Backup)")
+                logger.info(" Response from Gemini (Backup)")
                 return
             except Exception as e:
-                logger.error(f"❌ Gemini also failed: {e}")
+                logger.error(f" Gemini also failed: {e}")
                 yield f"I'm having technical difficulties. Please try again later. Error: {str(e)}"
         else:
             yield "No AI providers available. Please check your API keys."
